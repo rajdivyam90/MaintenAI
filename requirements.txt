@@ -1,1 +1,10 @@
-pandas, numpy, scikit-learn, xgboost, joblib, fastapi, uvicorn, streamlit, requests, and python-dotenv
+pandas
+numpy
+scikit-learn
+xgboost
+joblib
+fastapi
+uvicorn
+streamlit
+requests
+python-dotenv
