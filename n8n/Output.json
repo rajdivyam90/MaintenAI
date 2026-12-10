@@ -1,0 +1,33 @@
+{
+"machine_id":"MCH-102"
+"ml_scoring":{
+"machine_id":"MCH-102"
+"failure_probability":0.96
+"predicted_failure":1
+"anomaly_flag":true
+"risk_level":"Critical"
+"top_contributing_features":[
+0:"rotational_speed_rpm"
+1:"mechanical_power_w"
+2:"torque_nm"
+]
+}
+"ai_diagnosis":{
+"machine_id":"MCH-102"
+"operating_status":"Maintenance Required"
+"detected_anomaly":true
+"probable_fault":"Overstrain Failure (OSF)"
+"failure_probability":0.92
+"maintenance_priority":"High"
+"recommended_actions":[
+0:"Immediately halt machine operations to prevent tool breakage."
+1:"Perform an immediate tool change; tool wear has reached 210 minutes."
+2:"Inspect the spindle and tool holder for mechanical fatigue or misalignment resulting from high torque."
+3:"Review and adjust feed rates or depth of cut to reduce torque below 50 Nm for Type L operations."
+4:"Check the cooling/lubrication system to address the observed heat dissipation issue."
+]
+"confidence_score":0.95
+"escalation_required":true
+"escalation_reason":"High probability of Overstrain Failure (OSF) and Tool Wear Failure (TWF) detected; multiple safety thresholds for Type L machine have been exceeded."
+"maintenance_report":"Machine MCH-102 (Type L) is exhibiting a critical combination of excessive tool wear and high torque. The current tool wear (210 min) exceeds the standard 200-minute threshold for replacement. More critically, the product of torque and tool wear (62.5 Nm * 210 min = 13,125) significantly exceeds the 11,000 threshold for Overstrain Failure (OSF) on 'L' type machines. Furthermore, the temperature differential of 8.5 K at 1350 RPM triggers the Heat Dissipation Failure (HDF) condition (delta T < 8.6 K and RPM < 1380). The machine is at imminent risk of tool breakage and workpiece damage."
+}
