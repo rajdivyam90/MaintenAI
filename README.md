@@ -44,7 +44,7 @@ MaintenAI combines supervised Machine Learning, Generative AI reasoning, and wor
 
 
 
-Telemetry Intake: Receive machine identifier, machine quality tier (L, M, H), and sensor readings.
+1. Telemetry Intake: Receive machine identifier, machine quality tier (L, M, H), and sensor readings.
 
 2\. Validation \& Feature Engineering: Validate inputs and compute domain features (temperature differential Delta and mechanical power).
 
@@ -106,7 +106,7 @@ Machine Sensor Telemetry / Streamlit UI (Cloud Run: maintenai-ui)
 
 
 
-#### Failure Modes \& Priority Policy 
+#### Failure Modes \& Priority Policy
 
 
 
@@ -135,7 +135,11 @@ Use these two telemetry profiles in the live Streamlit UI to test both healthy a
 
 
 
-ParameterHealthy                   Baseline (MCH-101)Critical                                            Multi-Fault (MCH-102)
+Parameter
+
+
+
+&#x20;                                 Healthy Baseline (MCH-101)                                            Critical Multi-Fault (MCH-102)
 
 Machine Type                                     M                                                                     L
 
@@ -173,6 +177,7 @@ Expected                          ResultNormal / No Escalation                  
 1\. Start the FastAPI ML Scoring Service
 
 
+
 pip install -r requirements.txt
 
 uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -199,12 +204,4 @@ streamlit run src/app.py
 * Configure the HTTP Request node to point to your deployed maintenai-api /predict endpoint.
 * Add your Google Gemini API credential to the AI Diagnosis node and enforce structured JSON output.
 * Deploy maintenai-api and maintenai-ui to Google Cloud Run using their respective Dockerfiles (Dockerfile.api and src/Dockerfile.ui), passing N8N\_WEBHOOK\_URL as an environment variable.
-
-
-
-
-
-
-
-
 
