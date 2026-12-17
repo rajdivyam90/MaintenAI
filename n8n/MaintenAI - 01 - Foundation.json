@@ -1,0 +1,583 @@
+{
+  "name": "MaintenAI - 01 - Foundation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7298e96f-a495-4483-b740-35d7f153c4f8",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "24004c25-1df7-4060-bb37-eaedec951c05",
+              "name": "project_name",
+              "value": "MaintenAI",
+              "type": "string"
+            },
+            {
+              "id": "e2695220-0338-4012-afe2-492ae07e7a64",
+              "name": "project_type",
+              "value": "Predictive Maintenance",
+              "type": "string"
+            },
+            {
+              "id": "939c6772-67e0-4c3a-a1c7-d431758de135",
+              "name": "project_version",
+              "value": "1.0",
+              "type": "string"
+            },
+            {
+              "id": "01f33655-1880-47de-a9f3-e596a6f63cb7",
+              "name": "development_status",
+              "value": "Initializing",
+              "type": "string"
+            },
+            {
+              "id": "4688f04a-630d-4ff1-a0ad-ed27c06c2c8b",
+              "name": "dataset",
+              "value": "AI4I 2020",
+              "type": "string"
+            },
+            {
+              "id": "0a89eba3-de7b-4adc-b017-91cad9612063",
+              "name": "machine_id",
+              "value": "MCH-102",
+              "type": "string"
+            },
+            {
+              "id": "4892bdc9-63e1-4884-89ae-2c585db7e23c",
+              "name": "machine_type",
+              "value": "L",
+              "type": "string"
+            },
+            {
+              "id": "e70bb995-6eae-4785-b659-5526a813dee6",
+              "name": "air_temperature_k",
+              "value": 300.1,
+              "type": "number"
+            },
+            {
+              "id": "081c0fd3-1f1c-4c4a-bcaa-9f9ae521c3e7",
+              "name": "process_temperature_k",
+              "value": "308.6",
+              "type": "number"
+            },
+            {
+              "id": "81074168-f33e-4bfe-a746-1850e74e5588",
+              "name": "rotational_speed_rpm",
+              "value": 1350,
+              "type": "number"
+            },
+            {
+              "id": "a35dbacb-2299-42aa-b7ec-598835bb11c9",
+              "name": "torque_nm",
+              "value": 62.5,
+              "type": "number"
+            },
+            {
+              "id": "b5ad05ef-4622-4244-8320-a66d4a8174dd",
+              "name": "tool_wear_min",
+              "value": 210,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fde755f3-52a6-48b2-a9b8-c4b5248cd485",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://maintenaiagent.cloud.run/predict",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"machine_id\": \"{{ $json.body?.machine_id ?? $json.machine_id }}\",\n  \"machine_type\": \"{{ $json.body?.machine_type ?? $json.body?.type ?? $json.machine_type }}\",\n  \"air_temperature_k\": {{ $json.body?.air_temperature_k ?? $json.air_temperature_k }},\n  \"process_temperature_k\": {{ $json.body?.process_temperature_k ?? $json.process_temperature_k }},\n  \"rotational_speed_rpm\": {{ $json.body?.rotational_speed_rpm ?? $json.rotational_speed_rpm }},\n  \"torque_nm\": {{ $json.body?.torque_nm ?? $json.torque_nm }},\n  \"tool_wear_min\": {{ $json.body?.tool_wear_min ?? $json.tool_wear_min }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f2f2eb89-cf1c-462d-acab-413101035194",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($('Webhook').item.json.body) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are MaintenAI, an industrial predictive maintenance engineer. Analyze the machine reading and ML scoring output using only the provided values. Identify the most likely AI4I 2020 failure mode (Tool Wear Failure, Heat Dissipation Failure, Power Failure, Overstrain Failure, Random Failure, or None / Normal), assign maintenance_priority (Low, Medium, High, or Critical), list concrete safe recommended_actions, and set escalation_required to true if risk is High or Critical, anomaly_flag is true, or confidence_score is below 0.7."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "774091f3-1b69-443c-a1ff-b96f923996b1",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        544,
+        208
+      ],
+      "id": "6d8cfd87-ccf1-4c63-b17d-37654c48fad9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"machine_id\": \"MCH-102\",\n  \"operating_status\": \"Critical Alert\",\n  \"detected_anomaly\": true,\n  \"probable_fault\": \"Power Failure\",\n  \"failure_probability\": 0.96,\n  \"maintenance_priority\": \"Critical\",\n  \"recommended_actions\": [\n    \"Inspect rotational speed and torque load immediately\",\n    \"Check drive power and mechanical power draw before continuing operation\"\n  ],\n  \"confidence_score\": 0.94,\n  \"escalation_required\": true,\n  \"escalation_reason\": \"Critical risk level with 0.96 failure probability and active anomaly flag\",\n  \"maintenance_report\": \"Machine MCH-102 is in Critical risk state with failure probability 0.96, driven by rotational_speed_rpm, mechanical_power_w, and torque_nm.\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        208
+      ],
+      "id": "df740f49-5761-4e45-a773-392b0bbed315",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "e563c86a-4c00-44e3-bd8d-f9bed65ce320",
+              "leftValue": "={{ $json.output.escalation_required }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5ded0785-18c0-48fe-ba91-e4964da8c3c4",
+              "leftValue": "={{ $json.output.failure_probability }}",
+              "rightValue": 0.7,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "cdde2d9e-9e9c-4728-a90c-775df63f0c16",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "divyam.raj.90@gmail.com",
+        "subject": "={{ $json.output.machine_id }}\n{{ $json.output.operating_status }}\n{{ $json.output.detected_anomaly }}\n{{ $json.output.probable_fault }}\n{{ $json.output.failure_probability }}\n{{ $json.output.maintenance_priority }}",
+        "message": "=MaintenAI Alert — {{ $json.output.machine_id }}\n\nOperating Status: {{ $json.output.operating_status }}\nMaintenance Priority: {{ $json.output.maintenance_priority }}\nProbable Fault: {{ $json.output.probable_fault }}\nFailure Probability: {{ $json.output.failure_probability }}\nConfidence Score: {{ $json.output.confidence_score }}\nAnomaly Detected: {{ $json.output.detected_anomaly }}\n\nEscalation Reason:\n{{ $json.output.escalation_reason }}\n\nMaintenance Report:\n{{ $json.output.maintenance_report }}\n\nRecommended Actions:\n{{ $json.output.recommended_actions.map((a, i) => `${i + 1}. ${a}`).join('\\n') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        -144
+      ],
+      "id": "2eb5e5fd-1f09-4c31-9fba-eb7a99b57e77",
+      "name": "Send a message",
+      "webhookId": "b480bdc8-2ee7-44f5-8241-7b8086750328",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YbQ4kfaJruZL4Hxe",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1mqhipVrjar79-nIK7XvuyxkUSL8l4O5rQRpTpXl91Bw/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1mqhipVrjar79-nIK7XvuyxkUSL8l4O5rQRpTpXl91Bw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "machine_id": "={{ $('AI Agent').item.json.output.machine_id }}",
+            "operating_status": "={{ $('AI Agent').item.json.output.operating_status }}",
+            "probable_fault": "={{ $('AI Agent').item.json.output.probable_fault }}",
+            "failure_probability": "={{ $('AI Agent').item.json.output.failure_probability }}",
+            "maintenance_priority": "={{ $('AI Agent').item.json.output.maintenance_priority }}",
+            "escalation_required": "={{ $('AI Agent').item.json.output.escalation_required }}",
+            "maintenance_report": "={{ $('AI Agent').item.json.output.maintenance_report }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "machine_id",
+              "displayName": "machine_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "operating_status",
+              "displayName": "operating_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "probable_fault",
+              "displayName": "probable_fault",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "failure_probability",
+              "displayName": "failure_probability",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "maintenance_priority",
+              "displayName": "maintenance_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "escalation_required",
+              "displayName": "escalation_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "maintenance_report",
+              "displayName": "maintenance_report",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1392,
+        16
+      ],
+      "id": "3aa16bda-67fc-479a-a4f1-5f667ad4766d",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "w30u7AyHVpFVrdU5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "maintenai-diagnose",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        208,
+        192
+      ],
+      "id": "6ca23006-c0be-4101-baf5-45f0f65f9ddb",
+      "name": "Webhook",
+      "webhookId": "d0c5b9fb-f2ae-4fad-b0cd-20222420c2c5"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({\n  machine_id: $('Webhook').first().json.body.machine_id,\n  ml_scoring: $('HTTP Request').first().json,\n  ai_diagnosis: $('AI Agent').first().json.output ?? $('AI Agent').first().json\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        752,
+        432
+      ],
+      "id": "07eb4d0c-72a6-405a-a31e-866e8020d53c",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "rajdivyam90.app.n8n.cloud",
+            "user-agent": "python-requests/2.32.5",
+            "content-length": "190",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "2401:4900:1c5d:163e:55b5:25f1:ad57:7525",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "IN",
+            "cf-ray": "a673daef8917197f-DEL",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "x-forwarded-for": "2401:4900:1c5d:163e:55b5:25f1:ad57:7525, 104.23.216.144",
+            "x-forwarded-host": "rajdivyam90.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-swc-42-5fb4b45c6c-4hvl2",
+            "x-is-trusted": "yes",
+            "x-real-ip": "2401:4900:1c5d:163e:55b5:25f1:ad57:7525"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "machine_id": "MCH-102",
+            "machine_type": "L",
+            "type": "L",
+            "air_temperature_k": 300.1,
+            "process_temperature_k": 308.6,
+            "rotational_speed_rpm": 1350,
+            "torque_nm": 62.5,
+            "tool_wear_min": 210
+          },
+          "webhookUrl": "https://rajdivyam90.app.n8n.cloud/webhook/maintenai-diagnose",
+          "executionMode": "production"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        []
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ee3b513a-1045-4a13-abda-20713c40ecfe",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d2d99f1ac3827c933b518a6a38dccd19c5c4426bcefd641d7ad0acb223d9d723"
+  },
+  "nodeGroups": [],
+  "id": "x9XIdezlo6jXTWiM",
+  "tags": []
+}
