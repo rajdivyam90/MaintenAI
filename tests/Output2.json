@@ -1,0 +1,33 @@
+{
+"machine_id":"MCH-102"
+"ml_scoring":{
+"machine_id":"MCH-102"
+"failure_probability":0.78
+"predicted_failure":1
+"anomaly_flag":true
+"risk_level":"Critical"
+"top_contributing_features":[
+0:"rotational_speed_rpm"
+1:"mechanical_power_w"
+2:"torque_nm"
+]
+}
+"ai_diagnosis":{
+"machine_id":"MCH-102"
+"operating_status":"Maintenance Required"
+"detected_anomaly":true
+"probable_fault":"Overstrain Failure and Power Failure"
+"failure_probability":0.95
+"maintenance_priority":"Critical"
+"recommended_actions":[
+0:"Immediate emergency shutdown of machine MCH-102"
+1:"Replace tool bit immediately due to wear and overstrain damage"
+2:"Inspect drive motor and spindle for thermal or mechanical damage from power surge"
+3:"Recalibrate torque and speed setpoints to ensure operational power remains within 3500-9000W range"
+]
+"confidence_score":0.98
+"escalation_required":true
+"escalation_reason":"Multiple failure thresholds exceeded: Power exceeds 9000W (9557W) and Overstrain (Torque * Tool Wear) exceeds 11500 (13125) for Type M machine."
+"maintenance_report":"Machine MCH-102 (Type M) is exhibiting high-risk operational parameters across multiple metrics. Calculated power consumption is approximately 9557.5 W, which significantly exceeds the 9000 W safety threshold for Power Failure (PWF). Furthermore, the product of Torque (62.5 Nm) and Tool Wear (210 min) results in an Overstrain value of 13125, surpassing the 11500 limit for Medium-duty machines. Tool wear is also within the critical replacement window (200-240 min)."
+}
+}
